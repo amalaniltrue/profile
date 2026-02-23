@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amal Anil | AI Researcher</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        black: '#000000',
+                        white: '#ffffff',
+                        gray: {
+                            500: '#737373',
+                            800: '#171717',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Base styles */
+        body {
+            background-color: #ffffff;
+            color: #000000;
+            cursor: none;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #ffffff; }
+        ::-webkit-scrollbar-thumb { background: #e5e5e5; }
+        ::-webkit-scrollbar-thumb:hover { background: #a3a3a3; }
+
+        /* Canvas Background */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Custom Cursor Ball */
+        #cursor-ball {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transform: translate(-50%, -50%);
+            will-change: transform;
+        }
+
+        @media (hover: none) and (pointer: coarse) {
+            body { cursor: auto; }
+            #cursor-ball { display: none; }
+        }
+
+        /* Subtle scroll animations */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Clean link underlines */
+        .hover-underline {
+            position: relative;
+            text-decoration: none;
+        }
+        .hover-underline::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            transform: scaleX(0);
+            height: 1px;
+            bottom: 0;
+            left: 0;
+            background-color: #000000;
+            transform-origin: bottom right;
+            transition: transform 0.3s ease-out;
+        }
+        .hover-underline:hover::after {
+            transform: scaleX(1);
+            transform-origin: bottom left;
+        }
+
+        /* Idea Hover Expansion & Center Styles */
+        .idea-card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center center;
+            border: 1px solid transparent;
+        }
+
+        .idea-content-wrapper {
+            position: relative;
+            max-height: 4.5rem; /* Shows approx 3 lines initially */
+            overflow: hidden;
+            transition: max-height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .idea-fade {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2.5rem;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+            transition: opacity 0.4s ease;
+        }
+
+        /* Desktop Hover Logic */
+        @media (hover: hover) and (pointer: fine) {
+            #blogs-container:hover .idea-card:not(:hover) {
+                opacity: 0.25;
+                filter: blur(2px);
+                transform: scale(0.98);
+            }
+            .idea-card:hover {
+                background-color: #ffffff;
+                transform: scale(1.03);
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+                border-color: #f3f4f6;
+                z-index: 40;
+            }
+            .idea-card:hover .idea-content-wrapper {
+                max-height: 2000px; /* Expands to fit long content smoothly */
+            }
+            .idea-card:hover .idea-fade {
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
+
+        /* Mobile Click Logic */
+        @media (hover: none) and (pointer: coarse) {
+            #blogs-container.has-expanded .idea-card:not(.expanded) {
+                opacity: 0.25;
+                filter: blur(2px);
+                transform: scale(0.98);
+            }
+            .idea-card.expanded {
+                background-color: #ffffff;
+                transform: scale(1.02);
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+                border-color: #f3f4f6;
+                z-index: 40;
+            }
+            .idea-card.expanded .idea-content-wrapper {
+                max-height: 60vh; /* Scrollable internal area on mobile */
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .idea-card.expanded .idea-fade {
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
+    </style>
+</head>
+<body class="font-sans antialiased leading-relaxed selection:bg-black selection:text-white">
+
+    <canvas id="bg-canvas"></canvas>
+    <div id="cursor-ball"></div>
+
+    <!-- FIXED NAVIGATION -->
+    <nav class="fixed top-0 left-0 w-full z-50 bg-white/70 backdrop-blur-md border-b border-gray-200">
+        <div class="mx-auto max-w-3xl px-6 py-4 flex flex-wrap gap-6 text-sm tracking-wide">
+             <a href="#home" class="nav-link text-black font-medium hover:text-black transition-colors">Home</a>
+             <a href="#projects" class="nav-link text-gray-500 hover:text-black transition-colors">Projects</a>
+             <a href="#ideas" class="nav-link text-gray-500 hover:text-black transition-colors">Ideas</a>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-3xl px-6 pt-28 pb-20 md:pt-36 md:pb-32">
+        
+        <!-- PAGES CONTAINER -->
+        <div id="pages-container">
+            <!-- HOME PAGE -->
+            <div id="home-page" class="page-view fade-in-up">
+                <header id="intro-section" class="mb-24">
+                    <!-- Content injected via JS -->
+                </header>
+            </div>
+
+            <!-- PROJECTS PAGE -->
+            <div id="projects-page" class="page-view hidden fade-in-up">
+                <section class="mb-24">
+                    <h2 class="text-xl font-bold tracking-tight mb-8">Projects & Research</h2>
+                    <div id="projects-container" class="space-y-12">
+                        <!-- Content injected via JS -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- IDEAS & BLOG PAGE -->
+            <div id="ideas-page" class="page-view hidden fade-in-up">
+                <section class="mb-24">
+                    <h2 class="text-xl font-bold tracking-tight mb-8">My Thoughts & Ideas</h2>
+                    <div id="blogs-container" class="space-y-4">
+                        <!-- Content injected dynamically via JSON fetch -->
+                        <div class="flex items-center space-x-3 text-gray-500">
+                            <div class="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
+                            <span class="text-sm italic">Loading ideas...</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="fade-in-up border-t border-gray-200 pt-8 text-sm text-gray-500 flex justify-between">
+            <p>&copy; <span id="year"></span> Amal Anil. Representation Learning.</p>
+        </footer>
+
+    </main>
+
+    <script>
+        /* =========================================================================
+           DATA CONFIGURATION 
+           ========================================================================= */
+        const PORTFOLIO_DATA = {
+            header: {
+                name: "Amal Anil",
+                role: "Student Researcher in AI Representation Learning",
+                education: "Integrated MSc Computer Science (AI & ML)",
+                institution: "St. Thomas College Ranni (2022—2027)",
+                email: "amalaniltrue@hotmail.com",
+                imageUrl: "proffessional.png",
+                bio: 'I am a postgraduate student researcher; I like to work on <strong>AI, Representation learning</strong>. Also, my goal is to build an AI that natively runs on a quantum computer.',               
+                socials: [
+                    { name: "Email", url: "mailto:amalaniltrue@hotmail.com" },
+                    { name: "Medium", url: "https://medium.com/@amalanil" },
+                    { name: "LinkedIn", url: "https://www.linkedin.com/in/amalaniltrue" },
+                    { name: "GitHub", url: "https://github.com" } 
+                ]
+            },
+            projects: [
+                // Emptied projects list - triggers the "Still working on..." animation
+            ],
+            blogs: [
+                // Fallback ideas if ideas.json isn't present
+                {
+                    title: "Rethinking Latent Spaces: A Wild Idea",
+                    date: "October 2023",
+                    description: "A deep dive into why current representation learning models often collapse and my unconventional thoughts on how geometric constraints might fix them.\n\nTraditionally, models map inputs to a high-dimensional space where distance implies semantic similarity. However, without strict topological constraints, these spaces fold onto themselves, leading to representation collapse or dimensional redundancy.\n\nMy wild idea: What if we force the latent space to adhere to a non-Euclidean geometry natively? By mapping features onto a hyperbolic manifold, we could naturally represent hierarchical data without the forced capacity limits of standard vectors. This would mean re-deriving backpropagation for these specific surfaces, but the trade-off in mathematical robustness could be immense."
+                },
+                {
+                    title: "The Illusion of Features in CNNs",
+                    date: "August 2023",
+                    description: "Exploring the boundary between memorization and actual representation learning in standard convolution architectures.\n\nWe like to think that early layers learn edges, middle layers learn textures, and deep layers learn objects. But recent probing suggests networks might just be memorizing highly complex, non-robust statistical correlations instead of semantic 'features'.\n\nIf we strip away color and texture, the accuracy drops drastically. This implies that the 'representation' is highly brittle. We need to focus on causal feature learning rather than associative feature learning if we want true general AI."
+                }
+            ]
+        };
+
+        /* =========================================================================
+           CONTENT RENDERING
+           ========================================================================= */
+        
+        // 1. Render Intro
+        const headerHTML = `
+            <img src="${PORTFOLIO_DATA.header.imageUrl}" alt="${PORTFOLIO_DATA.header.name}" onerror="this.src='https://ui-avatars.com/api/?name=Amal+Anil&background=000&color=fff&size=128&rounded=true'" class="w-24 h-24 md:w-32 md:h-32 rounded-full grayscale object-cover mb-8 border border-gray-200 transition-all duration-500 hover:grayscale-0 shadow-sm">
+            <h1 class="text-3xl md:text-5xl font-bold tracking-tight mb-3">${PORTFOLIO_DATA.header.name}</h1>
+            <h2 class="text-lg md:text-xl font-medium text-gray-800 mb-1">${PORTFOLIO_DATA.header.role}</h2>
+            <p class="text-sm font-mono text-gray-500 mb-8">${PORTFOLIO_DATA.header.education} <br> @ ${PORTFOLIO_DATA.header.institution}</p>
+            
+            <p class="text-base md:text-lg leading-relaxed text-gray-800 mb-8 max-w-2xl">
+                ${PORTFOLIO_DATA.header.bio}
+            </p>
+
+            <ul class="flex flex-wrap gap-4 md:gap-6 text-sm font-medium">
+                ${PORTFOLIO_DATA.header.socials.map(social => `
+                    <li>
+                        <a href="${social.url}" target="_blank" rel="noreferrer" class="hover-underline uppercase tracking-wider text-black">
+                            ${social.name}
+                        </a>
+                    </li>
+                `).join('')}
+            </ul>
+        `;
+        document.getElementById('intro-section').innerHTML = headerHTML;
+
+        // 2. Render Projects
+        const projectsHTML = PORTFOLIO_DATA.projects.length > 0 ? PORTFOLIO_DATA.projects.map(proj => `
+            <article class="group relative">
+                <a href="${proj.link}" target="_blank" rel="noreferrer" class="block">
+                    <h3 class="text-lg font-semibold mb-2 group-hover:underline decoration-2 underline-offset-4">${proj.title} <i data-lucide="arrow-up-right" class="inline-block w-4 h-4 ml-1 opacity-0 transition-opacity group-hover:opacity-100"></i></h3>
+                    <p class="text-gray-600 mb-4 leading-relaxed">${proj.description}</p>
+                    <div class="flex flex-wrap gap-2">
+                        ${proj.tags.map(tag => `<span class="text-xs border border-gray-300 px-2 py-1 rounded text-gray-600">${tag}</span>`).join('')}
+                    </div>
+                </a>
+            </article>
+        `).join('') : `
+            <div class="flex flex-col items-center justify-center py-20 opacity-80">
+                <div class="relative w-12 h-12 mb-8">
+                    <div class="absolute inset-0 border-2 border-black animate-[ping_2s_cubic-bezier(0,0,0.2,1)_infinite]"></div>
+                    <div class="absolute inset-2 bg-black animate-[spin_3s_linear_infinite]"></div>
+                </div>
+                <p class="text-gray-500 italic tracking-widest text-sm uppercase">Still working on...</p>
+            </div>
+        `;
+        document.getElementById('projects-container').innerHTML = projectsHTML;
+
+        // Set current year in footer
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        /* =========================================================================
+           DYNAMIC IDEAS FETCHER & RENDERER (Expanding hover blocks)
+           ========================================================================= */
+        function renderIdeas(ideasArray) {
+            const container = document.getElementById('blogs-container');
+            if (ideasArray && ideasArray.length > 0) {
+                const blogsHTML = ideasArray.map(blog => `
+                    <article class="idea-card group relative grid grid-cols-1 md:grid-cols-4 gap-2 md:gap-4 items-start cursor-default p-6 -mx-6 border-b border-gray-100 last:border-0 rounded-2xl">
+                        <p class="text-sm font-mono text-gray-500 mt-1">${blog.date}</p>
+                        <div class="md:col-span-3 block w-full">
+                            <h3 class="text-lg font-semibold mb-3 transition-colors group-hover:text-gray-800">${blog.title}</h3>
+                            <div class="idea-content-wrapper">
+                                <!-- whitespace-pre-wrap allows you to use line breaks \n in your JSON strings -->
+                                <p class="text-gray-600 leading-relaxed whitespace-pre-wrap">${blog.description}</p>
+                                <div class="idea-fade"></div>
+                            </div>
+                        </div>
+                    </article>
+                `).join('');
+                container.innerHTML = blogsHTML;
+
+                // Add intuitive interaction (Hover for desktop, Click for mobile)
+                document.querySelectorAll('.idea-card').forEach(card => {
+                    // Desktop hover
+                    let hoverTimeout;
+                    card.addEventListener('mouseenter', function() {
+                        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                            // Wait 300ms to ensure the user is actually stopping to read it
+                            hoverTimeout = setTimeout(() => {
+                                this.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }, 300);
+                        }
+                    });
+                    card.addEventListener('mouseleave', function() {
+                        if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                            clearTimeout(hoverTimeout);
+                        }
+                    });
+
+                    // Mobile tap to expand/collapse
+                    card.addEventListener('click', function(e) {
+                        if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) {
+                            const blogsContainer = document.getElementById('blogs-container');
+                            const isExpanded = this.classList.contains('expanded');
+                            
+                            // Close all cards first
+                            document.querySelectorAll('.idea-card').forEach(c => c.classList.remove('expanded'));
+                            
+                            if (!isExpanded) {
+                                // If it wasn't expanded, expand it now
+                                this.classList.add('expanded');
+                                blogsContainer.classList.add('has-expanded');
+                                // Wait for the transition to start, then scroll into view
+                                setTimeout(() => {
+                                    this.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                }, 300);
+                            } else {
+                                // If it was already expanded, we just closed it, so remove the container blur state
+                                blogsContainer.classList.remove('has-expanded');
+                            }
+                        }
+                    });
+                });
+
+            } else {
+                container.innerHTML = '<p class="text-gray-500 italic text-sm">No thoughts shared yet. (Add items to your <code>ideas.json</code> file to start sharing!)</p>';
+            }
+        }
+
+        async function fetchIdeas() {
+            const container = document.getElementById('blogs-container');
+
+            // Prevent fetch error in restricted environments (like Canvas blob: URL sandbox or local file://)
+            if (window.location.protocol === 'blob:' || window.location.protocol === 'file:' || window.location.protocol === 'data:') {
+                renderIdeas(PORTFOLIO_DATA.blogs);
+                return;
+            }
+
+            try {
+                // Fetch the single ideas.json file
+                const response = await fetch('ideas.json');
+                
+                if (!response.ok) {
+                    throw new Error('ideas.json not found');
+                }
+
+                const fetchedIdeas = await response.json();
+                renderIdeas(fetchedIdeas);
+            } catch (error) {
+                // Graceful fallback to the data in PORTFOLIO_DATA.blogs
+                renderIdeas(PORTFOLIO_DATA.blogs);
+            }
+        }
+
+        // Call the fetcher
+        fetchIdeas();
+
+        /* =========================================================================
+           ROUTING & PAGES LOGIC
+           ========================================================================= */
+        function navigate() {
+            const hash = window.location.hash || '#home';
+            
+            document.querySelectorAll('.page-view').forEach(el => {
+                el.classList.add('hidden');
+                el.classList.remove('visible'); 
+            });
+            
+            document.querySelectorAll('.nav-link').forEach(el => {
+                el.classList.remove('text-black', 'font-medium');
+                el.classList.add('text-gray-500');
+            });
+
+            const activePage = document.querySelector(hash + '-page') || document.getElementById('home-page');
+            const activeLink = document.querySelector(`.nav-link[href="${hash}"]`) || document.querySelector('.nav-link[href="#home"]');
+
+            if(activePage) {
+                activePage.classList.remove('hidden');
+                setTimeout(() => activePage.classList.add('visible'), 10);
+            }
+            
+            if(activeLink) {
+                activeLink.classList.remove('text-gray-500');
+                activeLink.classList.add('text-black', 'font-medium');
+            }
+        }
+
+        window.addEventListener('hashchange', navigate);
+        setTimeout(navigate, 50);
+
+        /* =========================================================================
+           ANIMATIONS & INTERACTIVITY
+           ========================================================================= */
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+
+        // Smooth Cursor
+        const cursorBall = document.getElementById('cursor-ball');
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let ballX = window.innerWidth / 2;
+        let ballY = window.innerHeight / 2;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            mouseX = e.touches[0].clientX;
+            mouseY = e.touches[0].clientY;
+        }, { passive: true });
+
+        function animateCursor() {
+            ballX += (mouseX - ballX) * 0.15;
+            ballY += (mouseY - ballY) * 0.15;
+            cursorBall.style.transform = `translate(calc(-50% + ${ballX}px), calc(-50% + ${ballY}px))`;
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Canvas Background
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let dots = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initDots();
+        }
+
+        function initDots() {
+            dots = [];
+            const numberOfDots = Math.floor((canvas.width * canvas.height) / 10000);
+            for (let i = 0; i < numberOfDots; i++) {
+                dots.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: Math.random() * 1.5 + 0.5
+                });
+            }
+        }
+
+        function drawDots() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const centerX = ballX;
+            const centerY = ballY;
+            const maxDist = Math.max(canvas.width, canvas.height) * 0.6;
+
+            dots.forEach(dot => {
+                const dx = dot.x - centerX;
+                const dy = dot.y - centerY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                const interactionRadius = 120;
+                if (dist < interactionRadius && dist > 0) {
+                    const force = (interactionRadius - dist) / interactionRadius;
+                    dot.x += (dx / dist) * force * 1.5;
+                    dot.y += (dy / dist) * force * 1.5;
+                }
+
+                dot.x += dot.vx;
+                dot.y += dot.vy;
+
+                if (dot.x < 0) dot.x = canvas.width;
+                if (dot.x > canvas.width) dot.x = 0;
+                if (dot.y < 0) dot.y = canvas.height;
+                if (dot.y > canvas.height) dot.y = 0;
+
+                let opacity = 1 - (dist / maxDist);
+                if (opacity < 0.05) opacity = 0.05;
+
+                ctx.beginPath();
+                ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(0, 0, 0, ${opacity})`;
+                ctx.fill();
+            });
+
+            requestAnimationFrame(drawDots);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        drawDots();
+
+    </script>
+</body>
+</html>

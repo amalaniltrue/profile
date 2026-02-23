@@ -1,0 +1,9 @@
+[
+    {
+        "title": "Mixture of Skills",
+        "date": "November 2025",
+        "description": "To handle a complex environment we need a big model to be able to contain all the patterns which represent the set of actions for specifc inputs , but we can just use a small model and train it on like multiple scenarios or situations and dynamicaly change the weights as per the situation , like we can first train the model  on the medium settings like every factor that represents the environment set to medium then we can just use that trained weights as the intiial weights for the extremes for faster convergance "
+        
+    }
+]
+
