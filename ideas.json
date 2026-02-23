@@ -7,12 +7,7 @@
     }, {
         "title": "maybe..Architecture for Quantum Computer",
         "date": "January 2026",
-        "description": "This is highly propositional, and we do not yet know what industry-standard quantum computers will be likein the future . However, with that in mind, I would like to build a model that learns how changes in parameters — basically the weights as vectors transforming within a space — affect the system.
-In current networks, each layer contains its own vector space to represent these vectors, at least as I understand it (though my viewpoint might be wrong). I want to represent the whole network as a higher-dimensional structure within that space, where all the vectors are combinations of weights from specific layers.
-We would try to learn how the structure’s movement toward each orthant impacts its output. From that, we might extract patterns that allow us to modify parameters more efficiently.
-I think this kind of positional tracking of each vector might be more realistic on a quantum computer. Perhaps it could also be built on a GPU, maybe using tensor cores. However, I do not think we can do this effectively by representing them as manifolds. Instead, if we represent everything purely as vectors in a vector space, I am still unsure how to structure the different spaces in a linearly arranged way, where vectors from one space directly influence individual dimensions of vectors in the next corresponding space.
-It might be the greatest dumb idea you have ever read ."
-        
-    }
+        "description": "This is highly propositional, and we do not yet know what industry-standard quantum computers will be likein the future . However, with that in mind, I would like to build a model that learns how changes in parameters — basically the weights as vectors transforming within a space — affect the system.In current networks, each layer contains its own vector space to represent these vectors, at least as I understand it (though my viewpoint might be wrong).I want to represent the whole network as a higher-dimensional structure within that space, where all the vectors are combinations of weights from specific layers.We would try to learn how the structure’s movement toward each orthant impacts its output. From that, we might extract patterns that allow us to modify parameters more efficiently.I think this kind of positional tracking of each vector might be more realistic on a quantum computer. Perhaps it could also be built on a GPU, maybe using tensor cores. However, I do not think we can do this effectively by representing them as manifolds. Instead, if we represent everything purely as vectors in a vector space, I am still unsure how to structure the different spaces in a linearly arranged way, where vectors from one space directly influence individual dimensions of vectors in the next corresponding space.It might be the greatest dumb idea you have ever read ."
+        }
 ]
 
